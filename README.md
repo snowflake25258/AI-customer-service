@@ -159,12 +159,53 @@ uv-homework/
 
 ---
 
+## 演示：一次带人工审批的退款
+
+> 完整流程：用户申请退款 → Agent 调 `process_refund` → **中断** → 人工填意见 → 恢复 → 数据库变更
+
+| 步骤 | 画面 |
+|---|---|
+| 1️⃣ 用户说「订单 ORD2024002 还没收到，想退款 269 元」 | 见下方左图上半部分 |
+| 2️⃣ 前端弹出**审批卡片**（工具、参数、意见框、通过/驳回） | ![HITL 审批](screenshots/20-客服前端-HITL.png) |
+| 3️⃣ 人工填写「核实物流停滞 5 天，同意全额退款」并点通过 | 见下方右图 |
+| 4️⃣ Agent 恢复执行，数据库 `已发货 → 已退款` | ![审批后](screenshots/21-客服前端-审批后.png) |
+
+**为什么这一步必须人工？** 退款是「不可逆 + 涉及资金」的操作，模型只能**发起**，不能**决定**。
+代码见 [`customer-service/app/agent.py`](customer-service/app/agent.py)：
+
+```python
+middleware=[HumanInTheLoopMiddleware(interrupt_on={"process_refund": True})]
+```
+
+> 📹 想放 GIF：录一段 15 秒的「对话 → 审批 → 完成」，存为 `docs/demo.gif`，把上面第 2 步的图片替换成 GIF 即可。
+
+---
+
 ## 截图
 
 | | |
 |---|---|
 | ![HITL 审批](screenshots/20-客服前端-HITL.png) | ![审批后](screenshots/21-客服前端-审批后.png) |
 | HITL 审批卡片（人工填意见） | 审批通过后的对话与退款结果 |
+| ![多工具调用](screenshots/13-作业1-计算器多工具.png) | ![环境验证](screenshots/09-Key环境变量.png) |
+| 多工具 Function Calling | API Key 环境变量配置（已打码） |
+
+---
+
+## 质量保障
+
+```powershell
+# 本地跑一遍（CI 也跑同样三条）
+python scripts/ci/check_notebooks.py    # 67 个 notebook 结构
+python scripts/ci/check_python.py       # 27 个 .py 语法
+python scripts/ci/check_secrets.py      # 密钥 / 大文件
+```
+
+GitHub Actions 配置见 [`.github/workflows/validate.yml`](.github/workflows/validate.yml)，
+每次 push 与 PR 自动执行上述三项检查。
+
+提交前还有一道本地防线：`.git/hooks/pre-commit`（源文件在 `tools/pre-commit`）会拦截
+`.env`、真实 `sk-` Key（打码提示）与超过 10MB 的文件。
 
 ---
 

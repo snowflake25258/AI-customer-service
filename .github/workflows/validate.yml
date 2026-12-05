@@ -1,0 +1,32 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: 结构 / 语法 / 密钥
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 校验 notebook 结构
+        run: python scripts/ci/check_notebooks.py
+
+      - name: 校验 Python 语法
+        run: python scripts/ci/check_python.py
+
+      - name: 扫描密钥与大文件
+        run: python scripts/ci/check_secrets.py
