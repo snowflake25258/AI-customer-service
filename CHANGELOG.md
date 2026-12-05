@@ -7,10 +7,24 @@
 
 ### 计划中
 
-- `lg/tutorial/07_summary.ipynb`、`08_human_in_loop.ipynb` 与 `ch09/07-09` 的**执行输出**（需联网后 `nbconvert --execute`）
 - 客服系统接入 `SqliteSaver` / `PostgresSaver`，重启后中断状态不丢
 - 审批记录落审计表（谁 / 何时 / 什么意见）
 - `docs/demo.gif`：15 秒 HITL 演示录屏
+
+---
+
+## [1.1.1] - 2025-12-05
+
+### 变更
+
+- 执行并提交 5 个 notebook 的真实输出（全部 `err=0`）：
+  - `lg/tutorial/07_summary.ipynb`：裁剪 41→7 条；摘要压缩（含「身份/订单/未解决问题」）
+  - `lg/tutorial/08_human_in_loop.ipynb`：`interrupt` 命中 → `Command(resume="approve")` → 已退款 899 元
+  - `lc/.../ch09/07-rag-hybrid.ipynb`：BM25 / 向量 / RRF 三路对比
+  - `lc/.../ch09/08-rag-rerank.ipynb`：LLM listwise 重排 + 关键词重叠兜底
+  - `lc/.../ch09/09-rag-eval.ipynb`：Recall@1/3/5（BM25 80/90/100，向量与混合 100/100/100）
+- 三个 RAG notebook 增加 `warnings.filterwarnings` 过滤，去掉 `langchain-community` 弃用噪音
+- README 说明更新为「全部 notebook 已执行」
 
 ---
 

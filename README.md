@@ -127,8 +127,8 @@ uv-homework/
 └─ screenshots/
 ```
 
-> `lg/tutorial/07_summary`、`08_human_in_loop` 与 `ch09/07-rag-hybrid`、`08-rag-rerank`、`09-rag-eval`
-> 的代码已补齐，但**输出需联网后重新执行**（`jupyter nbconvert --execute`）。
+> 全部 notebook 均已实际执行并提交输出（67 个，`err=0`），可直接在 GitHub 上预览结果。
+> 重新执行：`jupyter nbconvert --to notebook --execute --inplace <文件>`（需联网 + 配置 `lc/.env`）。
 
 ---
 
