@@ -7,6 +7,7 @@
 [![LangChain](https://img.shields.io/badge/langchain-1.5-1C3C3C)](https://python.langchain.com/)
 [![LangGraph](https://img.shields.io/badge/langgraph-1.x-FF6B6B)](https://langchain-ai.github.io/langgraph/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![validate](https://github.com/snowflake25258/AI-customer-service/actions/workflows/validate.yml/badge.svg)](https://github.com/snowflake25258/AI-customer-service/actions/workflows/validate.yml)
 
 ---
 
