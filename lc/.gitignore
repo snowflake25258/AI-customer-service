@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# 虚拟环境（由 uv sync 还原）
+.venv/
+
+# 密钥
+.env
+.env.local
+
+# Notebook
+.ipynb_checkpoints/
+
+# IDE
+.idea/
+
+# 系统
+Thumbs.db
+.DS_Store

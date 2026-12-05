@@ -1,0 +1,34 @@
+{
+  // F5 = 运行/调试「当前打开的 .py 文件」。
+  // 跑 .ipynb 请用 notebook 右上角的「全部运行」(▷▷)，不要按 F5。
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python: 当前文件（.py）",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    },
+    {
+      "name": "Python: first_chat.py（百炼首次对话）",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/first_chat.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    },
+    {
+      "name": "Python: check_env.py（环境自检）",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/check_env.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    }
+  ]
+}

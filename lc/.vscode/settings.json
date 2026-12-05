@@ -1,0 +1,19 @@
+{
+  // 由 uv 管理的虚拟环境（uv sync 生成）
+  "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+  "python.terminal.activateEnvironment": true,
+  "python.terminal.activateEnvInCurrentTerminal": false,
+
+  // 让资源管理器里隐藏 .venv 以外的噪音（.venv 已在 .gitignore）
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/*.pyc": true
+  },
+
+  // 终端统一 UTF-8，并把 uv 加进 PATH（避免「uv 不是内部或外部命令」）
+  "terminal.integrated.env.windows": {
+    "PYTHONUTF8": "1",
+    "PATH": "D:\\UVProgram\\uv;D:\\UVProgram\\uv\\bin;${env:PATH}"
+  },
+  "files.encoding": "utf8"
+}

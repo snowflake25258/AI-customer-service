@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>智能客服 · HITL 演示</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --line:#e3e6ea; --brand:#2b6cb0; --warn:#b7791f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         background: var(--bg); color:#1a202c; }
+  .wrap { max-width: 860px; margin: 0 auto; height: 100vh; display: flex; flex-direction: column;
+          background: var(--card); box-shadow: 0 0 30px rgba(0,0,0,.07); }
+  header { padding: 14px 18px; background: var(--card); border-bottom: 1px solid var(--line);
+           display:flex; align-items:center; gap:10px; }
+  header b { font-size: 15px; }
+  header span { font-size: 12px; color:#718096; }
+  #log { flex:1; overflow-y:auto; background:#fafbfc; padding: 20px; display:flex; flex-direction:column; gap:12px; }
+  .msg { max-width: 78%; padding: 10px 13px; border-radius: 12px; line-height: 1.6;
+         font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+  .me { align-self: flex-end; background: var(--brand); color:#fff; border-bottom-right-radius: 4px; }
+  .bot { align-self: flex-start; background: var(--card); border:1px solid var(--line);
+         border-bottom-left-radius: 4px; }
+  .sys { align-self:center; font-size:12px; color:#718096; background:#eef1f5;
+         padding:4px 10px; border-radius: 20px; }
+  /* HITL 卡片 */
+  .hitl { align-self: stretch; background:#fffaf0; border:1px solid #f6d38b;
+          border-left:4px solid var(--warn); border-radius:10px; padding:14px; }
+  .hitl h3 { margin:0 0 8px; font-size:14px; color:var(--warn); }
+  .hitl .kv { font-size:13px; color:#4a5568; margin:3px 0; }
+  .hitl code { background:#fff; border:1px solid #f0d9ad; padding:1px 5px; border-radius:4px; }
+  .hitl textarea { width:100%; margin-top:10px; padding:8px; font-size:13px;
+                   border:1px solid #e2c98f; border-radius:8px; resize:vertical; min-height:56px; }
+  .row { display:flex; gap:8px; margin-top:10px; }
+  button { border:0; border-radius:8px; padding:8px 14px; font-size:13px; cursor:pointer; }
+  .ok { background:#2f855a; color:#fff; }
+  .no { background:#c53030; color:#fff; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  footer { padding: 12px 14px; background: var(--card); border-top:1px solid var(--line);
+           display:flex; gap:8px; }
+  #input { flex:1; padding:11px 13px; font-size:14px; border:1px solid var(--line);
+           border-radius:10px; outline:none; }
+  #input:focus { border-color: var(--brand); }
+  #send { background: var(--brand); color:#fff; padding:0 20px; border-radius:10px; }
+  .typing { font-size:12px; color:#718096; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <b>🤖 智能客服「小讯」</b>
+    <span>知识库：售后服务手册.pdf ｜ 订单：SQLite ｜ 退款需人工审批</span>
+  </header>
+
+  <div id="log">
+    <div class="sys">试试：我的订单 ORD2024001 能退款吗？</div>
+    <div class="bot msg">你好，我是小讯。可以问我退换货政策，或告诉我订单号查订单状态。涉及退款时，需要你（人工）审批哦。</div>
+  </div>
+
+  <footer>
+    <input id="input" placeholder="输入问题，回车发送…" autocomplete="off" />
+    <button id="send">发送</button>
+  </footer>
+</div>
+
+<script>
+const log = document.getElementById('log');
+const input = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+let threadId = null;
+let busy = false;
+
+function el(cls, text) {
+  const d = document.createElement('div');
+  d.className = cls;
+  if (text) d.textContent = text;
+  return d;
+}
+
+function addMsg(text, who) {
+  log.appendChild(el(who === 'me' ? 'msg me' : 'msg bot', text));
+  log.scrollTop = log.scrollHeight;
+}
+
+function addSys(text) {
+  log.appendChild(el('sys', text));
+  log.scrollTop = log.scrollHeight;
+}
+
+function renderHitl(payload) {
+  const box = el('hitl');
+  const h = document.createElement('h3');
+  h.textContent = '⚠️ 需要人工审批：退款操作';
+  box.appendChild(h);
+
+  (payload.actions || []).forEach(a => {
+    const t = document.createElement('div');
+    t.className = 'kv';
+    t.innerHTML = `工具：<code>${a.tool}</code>　说明：${a.description}`;
+    box.appendChild(t);
+    const args = document.createElement('div');
+    args.className = 'kv';
+    args.innerHTML = '参数：<code>' + JSON.stringify(a.args, null, 0) + '</code>';
+    box.appendChild(args);
+  });
+
+  const ta = document.createElement('textarea');
+  ta.placeholder = '请输入审批意见（例如：核实订单无误，同意退款 / 金额超限，驳回）';
+  box.appendChild(ta);
+
+  const row = el('row');
+  const ok = el('ok'); ok.textContent = '✅ 通过并执行';
+  const no = el('no'); no.textContent = '❌ 驳回';
+  row.appendChild(ok); row.appendChild(no);
+  box.appendChild(row);
+  log.appendChild(box);
+  log.scrollTop = log.scrollHeight;
+
+  const submit = async (decision) => {
+    ok.disabled = no.disabled = true;
+    const note = ta.value.trim();
+    if (!note) { alert('请填写审批意见（人工输入内容）'); ok.disabled = no.disabled = false; return; }
+    addSys(`人工审批：${decision === 'approve' ? '通过' : '驳回'} ｜ 意见：${note}`);
+    await post('/resume', { thread_id: threadId, decision, note });
+  };
+
+  ok.onclick = () => submit('approve');
+  no.onclick = () => submit('reject');
+
+  // 演示用：?note=... 预填审批意见，?auto=approve/reject 自动提交
+  const qs = PARAMS;
+  if (qs.get('note')) ta.value = qs.get('note');
+  const auto = qs.get('auto');
+  if (auto === 'approve' || auto === 'reject') {
+    setTimeout(() => { (auto === 'approve' ? ok : no).click(); }, 1200);
+  }
+}
+
+async function post(path, body) {
+  busy = true; sendBtn.disabled = true;
+  try {
+    const r = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    threadId = data.thread_id || threadId;
+    if (data.type === 'interrupt') {
+      renderHitl(data.interrupt);
+    } else {
+      addMsg(data.content, 'bot');
+    }
+  } catch (e) {
+    addSys('请求失败：' + e.message);
+  } finally {
+    busy = false; sendBtn.disabled = false; input.focus();
+  }
+}
+
+async function send() {
+  const text = input.value.trim();
+  if (!text || busy) return;
+  input.value = '';
+  addMsg(text, 'me');
+  await post('/chat', { message: text, thread_id: threadId });
+}
+
+sendBtn.onclick = send;
+input.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+
+// 演示用：?q=xxx 打开页面时自动发一条消息（方便截图 HITL 卡片）
+const PARAMS = new URLSearchParams(location.search);   // 先存，后面 replaceState 会清空
+const demo = PARAMS.get('q');
+if (demo) { setTimeout(() => { history.replaceState(null, '', '/'); input.value = demo; send(); }, 600); }
+</script>
+</body>
+</html>

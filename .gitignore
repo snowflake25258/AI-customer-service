@@ -1,0 +1,80 @@
+# ===== 环境 =====
+.venv/
+venv/
+env/
+.venv*/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ===== 密钥（重要） =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials.json
+
+# ===== 数据库 / 运行时产物 =====
+*.sqlite
+*.sqlite3
+*.db
+checkpoints.sqlite
+*.dump
+*.log
+logs/
+!customer-service/data/orders.db
+!customer-service/data/售后服务手册.pdf
+!lc/tutorials/scripts/ch09/demo.db
+!lc/tutorials/scripts/ch09/卢浮宫.pdf
+
+# ===== Jupyter =====
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+.jupyter/
+profile_default/
+
+# ===== 编辑器 / 系统 =====
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 工具缓存 =====
+.uv/
+uv-cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ruff/
+node_modules/
+*.tgz
+
+# ===== 大文件 / 安装包 =====
+*.zip
+*.7z
+*.tar.gz
+*.exe
+*.msi
+pgsql*/
+pgdata/
+
+# ===== 临时产物 =====
+tmp/
+temp/
+*.tmp
+*.bak
+*.bak-*
+~$*
